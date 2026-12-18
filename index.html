@@ -11,7 +11,8 @@
  3. Isi "Authorized JavaScript origins" dengan alamat tempat file ini dihosting
     (contoh: https://namaanda.github.io atau http://localhost:8000).
  4. Tempel Client ID di bawah, lalu hosting file ini (GitHub Pages, Netlify, dsb).
- Pengunjung cukup menekan "Hubungkan YouTube" dan memilih akun Google mereka.
+ Tempel link YouTube saja sudah cukup: judul, nama kanal, dan thumbnail diambil otomatis.
+ Lirik diambil dari LRCLIB (lrclib.net), bukan dari YouTube, karena YouTube tidak menyediakan lirik.
 -->
 <style>
 :root{--bg:#000;--panel:#121212;--p2:#1f1f1f;--tx:#fff;--tx2:#b3b3b3;--ac:#1ed760}
@@ -20,26 +21,37 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "Segoe UI",syst
 header{display:flex;gap:12px;align-items:center;padding:14px 20px;flex-wrap:wrap}
 h1{margin:0;font-size:22px;flex:1}
 button{font:inherit;color:inherit;background:var(--p2);border:0;border-radius:500px;padding:8px 16px;cursor:pointer}
-button:hover{background:#2a2a2a}button.pri{background:var(--ac);color:#000;font-weight:700}
-button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 20px 120px}
-@media(max-width:820px){main{grid-template-columns:1fr}}
-section{background:var(--panel);border-radius:10px;padding:16px}
+button:hover{background:#2a2a2a}button.pri{background:var(--ac);color:#000;font-weight:700}button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:0 20px 120px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border-radius:10px;padding:16px;margin-bottom:16px}
 h2{font-size:17px;margin:0 0 10px}
 .add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-input{background:var(--p2);border:1px solid transparent;border-radius:6px;color:var(--tx);font:inherit;padding:9px 12px;flex:1;min-width:140px}
+input,textarea{background:var(--p2);border:1px solid transparent;border-radius:6px;color:var(--tx);font:inherit;padding:9px 12px;width:100%}
+.add input{flex:1;min-width:180px;width:auto}
+.pls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hint{color:var(--tx2);font-size:13px;margin:0 0 10px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;cursor:pointer}
-li:hover{background:var(--p2)}li.cur{color:var(--ac)}
-li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:6px;cursor:pointer}
+li:hover{background:var(--p2)}li.cur .tt{color:var(--ac)}
+li img{width:64px;height:36px;object-fit:cover;border-radius:4px;background:var(--p2);flex:none}
+.tx{flex:1;min-width:0}.tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx small{color:var(--tx2)}
 li button{padding:4px 10px;font-size:12px}
 .empty{color:var(--tx2);cursor:default}.empty:hover{background:none}
-.pls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #yt{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
 #yt iframe{width:100%;height:100%}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid #2a2a2a;padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center}
+#ly{max-height:340px;overflow:auto;position:relative;margin-bottom:10px;color:var(--tx2);line-height:1.7}
+#ly p{margin:0 0 6px;transition:color .2s}#ly p.on{color:var(--tx);font-weight:700}
+#ly .plain{white-space:pre-wrap}
+details summary{cursor:pointer;color:var(--tx2);font-size:13px}
+textarea{min-height:110px;margin:8px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid #2a2a2a;padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+.bar img{width:56px;height:32px;object-fit:cover;border-radius:4px}
 .bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar input[type=range]{flex:2;padding:0;accent-color:var(--ac)}
+@media(max-width:600px){.bar input[type=range]{display:none}.bar button{padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -49,19 +61,32 @@ li button{padding:4px 10px;font-size:12px}
  <button class="pri" id="login">Hubungkan YouTube</button>
 </header>
 <main>
- <section>
-  <h2 id="lt">Daftar saya</h2>
-  <div class="pls" id="pls" hidden></div>
-  <div class="add">
-   <input id="ttl" placeholder="Judul lagu" aria-label="Judul lagu">
-   <input id="lnk" placeholder="Tempel link YouTube" aria-label="Link YouTube">
-   <button class="pri" id="add">Tambah lagu</button>
-  </div>
-  <ul id="list"></ul>
- </section>
- <section><h2>Pemutar</h2><div id="yt"></div></section>
+ <div>
+  <section>
+   <h2 id="lt">Daftar saya</h2>
+   <div class="pls" id="pls" hidden></div>
+   <div class="add">
+    <input id="lnk" placeholder="Tempel satu atau beberapa link YouTube" aria-label="Link YouTube">
+    <button class="pri" id="add">Tambah lagu</button>
+   </div>
+   <p class="hint" id="msg">Judul, nama kanal, dan thumbnail diambil otomatis dari YouTube.</p>
+   <ul id="list"></ul>
+  </section>
+ </div>
+ <div>
+  <section><h2>Pemutar</h2><div id="yt"></div></section>
+  <section>
+   <h2>Lirik</h2>
+   <div id="ly"><p>Pilih lagu untuk melihat liriknya.</p></div>
+   <details><summary>Tempel lirik sendiri</summary>
+    <textarea id="mly" placeholder="Tempel lirik di sini" aria-label="Lirik sendiri"></textarea>
+    <button id="sly">Simpan lirik</button>
+   </details>
+  </section>
+ </div>
 </main>
 <div class="bar">
+ <img id="bImg" alt="" hidden>
  <button id="pv" aria-label="Sebelumnya">Sebelumnya</button>
  <button class="pri" id="pp">Putar</button>
  <button id="nx" aria-label="Berikutnya">Berikutnya</button>
@@ -71,34 +96,98 @@ li button{padding:4px 10px;font-size:12px}
 <script>
 const CLIENT_ID='ISI_CLIENT_ID_ANDA.apps.googleusercontent.com';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let mine=[],tracks=[],view='manual',cur=-1,player,token=null;
-try{mine=JSON.parse(localStorage.getItem('nada.tracks')||'[]')}catch(e){mine=[]}
-tracks=mine;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const th=id=>'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/mqdefault.jpg';
+let mine=[],tracks=[],view='manual',cur=-1,player,token=null,lyc={},sync=null;
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
+mine=ld('nada.tracks');tracks=mine;
 const save=()=>{try{localStorage.setItem('nada.tracks',JSON.stringify(mine))}catch(e){}};
 const vid=u=>{u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
+const artist=a=>String(a||'').replace(/\s*-\s*Topic$/i,'').replace(/VEVO$/i,'').trim();
+async function meta(id){
+ try{
+  const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));
+  if(!r.ok)return null;const j=await r.json();return{title:j.title,artist:artist(j.author_name),yt:true};
+ }catch(e){return null}
+}
 function render(){
- $('list').innerHTML=tracks.length?tracks.map((t,i)=>`<li class="${i===cur?'cur':''}" data-i="${i}"><span>${esc(t.title)}</span>${view==='manual'?`<button data-x="${i}">Hapus</button>`:''}</li>`).join(''):'<li class="empty">Belum ada lagu. Tempel link YouTube di atas atau hubungkan akun YouTube.</li>';
+ $('list').innerHTML=tracks.length?tracks.map((t,i)=>`<li class="${i===cur?'cur':''}" data-i="${i}"><img src="${th(t.id)}" alt="" loading="lazy"><span class="tx"><span class="tt">${esc(t.title)}</span><small>${esc(t.artist)}</small></span>${view==='manual'?`<button data-x="${i}" aria-label="Hapus ${esc(t.title)}">Hapus</button>`:''}</li>`).join(''):'<li class="empty">Belum ada lagu. Tempel link YouTube di atas atau hubungkan akun YouTube.</li>';
  $('lt').textContent=view==='manual'?'Daftar saya':view;
  $('pp').textContent=player&&player.getPlayerState&&player.getPlayerState()===1?'Jeda':'Putar';
 }
-function play(i){if(!tracks[i]||!player)return;cur=i;player.loadVideoById(tracks[i].id);$('now').textContent=tracks[i].title;render()}
+// Lirik dari LRCLIB
+const cleanT=s=>String(s).replace(/\s*[\(\[][^\)\]]*(official|video|audio|lyric|lirik|mv|m\/v|hd|4k|live|clip|resmi)[^\)\]]*[\)\]]/gi,'').replace(/\s*(official\s*(music\s*)?(video|audio)|lyric video|lyrics?)\s*$/gi,'').trim();
+const lrc=s=>(s||'').split('\n').map(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);return m?{t:+m[1]*60+ +m[2],s:m[3]}:null}).filter(Boolean);
+async function findLyrics(t){
+ if(t.manual)return{plain:t.manual};
+ if(lyc[t.id]!==undefined)return lyc[t.id];
+ let title=cleanT(t.title),art=t.artist;
+ const m=title.match(/^(.+?)\s[-–]\s(.+)$/);if(m){art=artist(m[1]);title=m[2]}
+ try{
+  const q=p=>fetch('https://lrclib.net/api/search?'+p).then(r=>r.ok?r.json():[]);
+  let a=await q('track_name='+encodeURIComponent(title)+(art?'&artist_name='+encodeURIComponent(art):''));
+  if(!a.length)a=await q('q='+encodeURIComponent((title+' '+art).trim()));
+  const h=a.find(x=>x.syncedLyrics)||a.find(x=>x.plainLyrics);
+  lyc[t.id]=h?{plain:h.plainLyrics,synced:lrc(h.syncedLyrics)}:null;
+  return lyc[t.id];
+ }catch(e){return undefined}
+}
+async function showLyrics(t){
+ sync=null;$('ly').innerHTML='<p>Mencari lirik...</p>';$('mly').value=t.manual||'';
+ const r=await findLyrics(t);
+ if(!tracks[cur]||tracks[cur].id!==t.id)return;
+ if(r===undefined){$('ly').innerHTML='<p>Lirik tidak bisa diambil sekarang. Periksa koneksi lalu pilih lagu lagi, atau tempel lirik sendiri di bawah.</p>';return}
+ if(!r||(!r.plain&&!(r.synced&&r.synced.length))){$('ly').innerHTML='<p>Lirik lagu ini tidak ditemukan. Anda bisa menempelkannya sendiri di bawah.</p>';return}
+ if(r.synced&&r.synced.length){sync=r.synced;$('ly').innerHTML=r.synced.map((l,i)=>`<p data-n="${i}">${esc(l.s)||'&nbsp;'}</p>`).join('')}
+ else $('ly').innerHTML='<div class="plain">'+esc(r.plain)+'</div>';
+ $('ly').scrollTop=0;
+}
+function play(i){
+ if(!tracks[i]||!player)return;cur=i;const t=tracks[i];
+ player.loadVideoById(t.id);
+ $('now').textContent=t.title+(t.artist?' – '+t.artist:'');
+ $('bImg').src=th(t.id);$('bImg').hidden=false;
+ render();showLyrics(t);
+}
 const step=d=>{if(tracks.length)play((cur+d+tracks.length)%tracks.length)};
 $('list').onclick=e=>{
  const x=e.target.closest('[data-x]');
  if(x){mine.splice(+x.dataset.x,1);save();tracks=mine;cur=-1;render();return}
  const l=e.target.closest('[data-i]');if(l)play(+l.dataset.i);
 };
-$('add').onclick=()=>{
- const id=vid($('lnk').value);
- if(!id){$('lnk').setCustomValidity('Link YouTube tidak dikenali');$('lnk').reportValidity();$('lnk').setCustomValidity('');return}
- mine.push({id,title:$('ttl').value.trim()||'Lagu '+(mine.length+1)});save();
- $('ttl').value=$('lnk').value='';view='manual';tracks=mine;render();
+$('add').onclick=async()=>{
+ const ids=[...new Set($('lnk').value.split(/[\s,]+/).map(vid).filter(Boolean))];
+ if(!ids.length){$('msg').textContent='Link YouTube tidak dikenali. Contoh: https://youtu.be/xxxxxxxxxxx';return}
+ $('add').disabled=true;$('add').textContent='Mengambil judul...';
+ let fail=0;
+ for(const id of ids){
+  if(mine.some(t=>t.id===id))continue;
+  const m=await meta(id);if(!m)fail++;
+  mine.push(Object.assign({id,title:'Video YouTube ('+id+')',artist:''},m||{}));
+ }
+ save();$('lnk').value='';view='manual';tracks=mine;
+ $('msg').textContent=fail?fail+' video gagal diambil judulnya (mungkin privat atau tidak bisa disematkan).':'Judul, nama kanal, dan thumbnail diambil otomatis dari YouTube.';
+ $('add').disabled=false;$('add').textContent='Tambah lagu';render();
+};
+$('sly').onclick=()=>{
+ const t=tracks[cur];if(!t)return;
+ const v=$('mly').value.trim();
+ const mt=mine.find(x=>x.id===t.id);
+ if(mt){if(v)mt.manual=v;else delete mt.manual;save()}
+ if(v)t.manual=v;else delete t.manual;
+ delete lyc[t.id];showLyrics(t);
 };
 $('pp').onclick=()=>{if(cur<0){play(0);return}player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
 $('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
 $('sk').oninput=e=>{if(player&&player.getDuration)player.seekTo(e.target.value/1000*player.getDuration(),true)};
-setInterval(()=>{if(player&&player.getDuration&&player.getDuration()>0&&document.activeElement!==$('sk'))$('sk').value=player.getCurrentTime()/player.getDuration()*1000},500);
+setInterval(()=>{
+ if(!player||!player.getDuration)return;
+ const d=player.getDuration(),c=player.getCurrentTime();
+ if(d>0&&document.activeElement!==$('sk'))$('sk').value=c/d*1000;
+ if(sync){let n=-1;for(let i=0;i<sync.length;i++){if(sync[i].t<=c)n=i;else break}
+  const box=$('ly'),on=box.querySelector('.on');
+  if(n>=0&&(!on||+on.dataset.n!==n)){if(on)on.classList.remove('on');const el=box.querySelector('[data-n="'+n+'"]');if(el){el.classList.add('on');box.scrollTop=el.offsetTop-box.clientHeight/2}}}
+},400);
 // Pemutar YouTube (IFrame API)
 const s1=document.createElement('script');s1.src='https://www.youtube.com/iframe_api';document.head.appendChild(s1);
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{playerVars:{playsinline:1},events:{onStateChange:e=>{if(e.data===0)step(1);render()}}})};
@@ -120,7 +209,7 @@ $('pls').onclick=async e=>{
  if(b.dataset.pl==='manual'){view='manual';tracks=mine;cur=-1;render();return}
  try{
   const r=await api('playlistItems?part=snippet&maxResults=50&playlistId='+encodeURIComponent(b.dataset.pl));
-  tracks=(r.items||[]).filter(i=>i.snippet&&i.snippet.resourceId).map(i=>({id:i.snippet.resourceId.videoId,title:i.snippet.title}));
+  tracks=(r.items||[]).filter(i=>i.snippet&&i.snippet.resourceId&&i.snippet.title!=='Private video'&&i.snippet.title!=='Deleted video').map(i=>({id:i.snippet.resourceId.videoId,title:i.snippet.title,artist:artist(i.snippet.videoOwnerChannelTitle)}));
   view=b.dataset.n;cur=-1;render();
  }catch(err){$('who').textContent='Playlist tidak bisa dibuka.'}
 };
@@ -130,6 +219,8 @@ $('login').onclick=()=>{
  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/youtube.readonly',callback:onToken}).requestAccessToken();
 };
 const s2=document.createElement('script');s2.src='https://accounts.google.com/gsi/client';s2.async=true;document.head.appendChild(s2);
+// Isi ulang judul lagu lama yang belum diambil dari YouTube
+(async()=>{let ch=false;for(const t of mine){if(!t.yt){const m=await meta(t.id);if(m){Object.assign(t,m);ch=true}}}if(ch){save();render()}})();
 render();
 </script>
 </body>
